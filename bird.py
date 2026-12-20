@@ -1,4 +1,5 @@
-from constant_image import *
+from constant_image import GRAVITY, JUMP_HEIGHT, the_bird
+
 
 class Bird:
     def __init__(self, pos_x, pos_y):
@@ -15,14 +16,10 @@ class Bird:
 
     def fall(self, dt):
         self.veloc -= self.grav * dt
-        self.rect.y -= self.veloc * dt  
+        self.rect.y -= self.veloc * dt
 
         self.rect.y = min(self.rect.y, 685)
         self.rect.y = max(self.rect.y, 0)
 
     def get_rect(self):
         return self.rect
-
-    
-    
-        

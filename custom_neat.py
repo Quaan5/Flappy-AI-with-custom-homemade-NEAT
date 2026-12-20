@@ -9,6 +9,7 @@ def sigmoid(x):
         exp_x = math.exp(4.9 * x)
         return exp_x / (1 + exp_x)
 
+
 class InnovationTracker:
     """
     Global counter shared by the whole population. Every time a NEW kind of
@@ -17,6 +18,7 @@ class InnovationTracker:
     genomes independently. We look it up in `seen` so we never hand out two
     different numbers for the same structural mutation in one generation.
     """
+
     def __init__(self):
         self.counter = 0
         self.seen = {}  # (in_node_id, out_node_id) -> innovation number
@@ -54,7 +56,7 @@ class ConnectionGene:
 class Genome:
     def __init__(self, num_inputs, num_outputs, innovation_tracker):
         self.innovation_tracker = innovation_tracker
-        self.nodes = {}        # node_id -> NodeGene
+        self.nodes = {}  # node_id -> NodeGene
         self.connections = []  # list of ConnectionGene
         self.fitness = 0
 
@@ -75,9 +77,7 @@ class Genome:
             for out_node in range(num_inputs, num_inputs + num_outputs):
                 innov = self.innovation_tracker.get_innovation(in_node, out_node)
                 weight = random.uniform(-1, 1)
-                self.connections.append(
-                    ConnectionGene(in_node, out_node, weight, True, innov)
-                )
+                self.connections.append(ConnectionGene(in_node, out_node, weight, True, innov))
 
     def activate(self, input_values):
         """
@@ -85,6 +85,12 @@ class Genome:
         This is the network "thinking" -- equivalent to net.activate(...)
         in neat-python.
         """
+        expected_inputs = sum(node.type == "input" for node in self.nodes.values())
+        if len(input_values) != expected_inputs:
+            raise ValueError(
+                f"Expected {expected_inputs} input values, received {len(input_values)}."
+            )
+
         # node_values holds every node's computed value for THIS activation.
         # We seed it with the inputs directly (inputs don't need computing,
         # they're given to us) and let hidden/output nodes fill in as we
@@ -103,8 +109,7 @@ class Genome:
             return self.node_values[node_id]
 
         # find every enabled connection that feeds INTO this node
-        incoming = [c for c in self.connections
-                    if c.out_node == node_id and c.enabled]
+        incoming = [c for c in self.connections if c.out_node == node_id and c.enabled]
 
         total = 0.0
         for conn in incoming:
@@ -156,8 +161,7 @@ class Genome:
                 continue  # no self-loops
 
             already_exists = any(
-                c.in_node == in_node and c.out_node == out_node
-                for c in self.connections
+                c.in_node == in_node and c.out_node == out_node for c in self.connections
             )
             if already_exists:
                 continue
@@ -167,9 +171,7 @@ class Genome:
 
             innov = innovation_tracker.get_innovation(in_node, out_node)
             weight = random.uniform(-1, 1)
-            self.connections.append(
-                ConnectionGene(in_node, out_node, weight, True, innov)
-            )
+            self.connections.append(ConnectionGene(in_node, out_node, weight, True, innov))
             return True
 
         return False  # gave up after `attempts` tries, network too dense/small
@@ -189,9 +191,7 @@ class Genome:
 
         # in_node -> new_node, weight 1.0 so it just passes the signal through
         innov_a = innovation_tracker.get_innovation(old_conn.in_node, new_node_id)
-        self.connections.append(
-            ConnectionGene(old_conn.in_node, new_node_id, 1.0, True, innov_a)
-        )
+        self.connections.append(ConnectionGene(old_conn.in_node, new_node_id, 1.0, True, innov_a))
 
         # new_node -> out_node, reuses the OLD weight so the network's
         # behavior barely changes the moment this mutation happens --
@@ -211,9 +211,15 @@ class Genome:
                     conn.weight += random.uniform(-power, power)  # small nudge
                     conn.weight = max(-30, min(30, conn.weight))  # clamp
 
-    def mutate(self, innovation_tracker, weight_mutate_rate=0.8,
-               weight_replace_rate=0.1, weight_mutate_power=0.5,
-               add_conn_prob=0.5, add_node_prob=0.2):
+    def mutate(
+        self,
+        innovation_tracker,
+        weight_mutate_rate=0.8,
+        weight_replace_rate=0.1,
+        weight_mutate_power=0.5,
+        add_conn_prob=0.5,
+        add_node_prob=0.2,
+    ):
         self.mutate_weights(weight_mutate_rate, weight_replace_rate, weight_mutate_power)
         if random.random() < add_conn_prob:
             self.mutate_add_connection(innovation_tracker)
@@ -296,9 +302,9 @@ def genome_distance(genome1, genome2, disjoint_coefficient=1.0, weight_coefficie
     disjoint = len(all_innovations) - len(matching)
 
     if matching:
-        weight_diff = sum(
-            abs(innov1[i].weight - innov2[i].weight) for i in matching
-        ) / len(matching)
+        weight_diff = sum(abs(innov1[i].weight - innov2[i].weight) for i in matching) / len(
+            matching
+        )
     else:
         weight_diff = 0.0
 
@@ -322,12 +328,12 @@ class Population:
     breed the next generation from the best performers. This is the
     from-scratch equivalent of neat-python's `neat.Population`.
     """
+
     def __init__(self, size, num_inputs, num_outputs):
         self.size = size
         self.innovation_tracker = InnovationTracker()
         self.genomes = [
-            Genome(num_inputs, num_outputs, self.innovation_tracker)
-            for _ in range(size)
+            Genome(num_inputs, num_outputs, self.innovation_tracker) for _ in range(size)
         ]
         self.generation = 0
         self.species = []
@@ -363,8 +369,7 @@ class Population:
         # lucky genome -- and dividing reproduction slots by this means no
         # single species can swallow the whole next generation.
         species_avg_fitness = {
-            id(s): sum(g.fitness for g in s.members) / len(s.members)
-            for s in self.species
+            id(s): sum(g.fitness for g in s.members) / len(s.members) for s in self.species
         }
         total_avg_fitness = sum(species_avg_fitness.values())
 
@@ -405,5 +410,5 @@ class Population:
             child.mutate(self.innovation_tracker)
             next_gen.append(child)
 
-        self.genomes = next_gen[:self.size]
+        self.genomes = next_gen[: self.size]
         self.generation += 1

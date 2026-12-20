@@ -19,6 +19,7 @@ from constant_image import (
 )
 from bird import Bird
 from custom_neat import Population
+from fitness import fitness_delta
 
 MODEL_PATH = Path(__file__).resolve().parent / "best_bird.pkl"
 GEN = 0
@@ -72,7 +73,7 @@ def eval_genome(genomes):
                 bird = birds[i]
                 genome = genomes[i]
 
-                genome.fitness += dt
+                genome.fitness += fitness_delta(time_alive=dt)
                 bird.fall(dt)
 
                 bird_rect = bird.get_rect()
@@ -107,14 +108,14 @@ def eval_genome(genomes):
 
         for i in sorted(remain_birds, reverse=True):
             # just to remove elements from the end first
-            genomes[i].fitness -= 5
+            genomes[i].fitness += fitness_delta(collided=True)
             birds.pop(i)
             genomes.pop(i)
 
         if add_pipe:
             score += 1
             for genome in genomes:
-                genome.fitness += 5
+                genome.fitness += fitness_delta(passed_pipe=True)
 
         for p in remain_pipes:
             pipes.remove(p)

@@ -23,6 +23,7 @@ does not claim to implement every part of the original NEAT algorithm.
 ├── constant_image.py       # game constants, display, and image loading
 ├── custom_neat.py          # genes, genomes, mutation, crossover, population
 ├── custom_train.py         # game-based fitness evaluation and training loop
+├── fitness.py              # isolated survival, pipe, and collision score changes
 ├── flappy_custom_neat.py   # game runner using best_bird.pkl
 ├── pipe.py                 # pipe generation, movement, collisions, scoring
 ├── best_bird.pkl           # saved custom-genome checkpoint

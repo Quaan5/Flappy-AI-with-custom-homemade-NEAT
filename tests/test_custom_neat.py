@@ -11,6 +11,7 @@ from custom_neat import (
     crossover,
     sigmoid,
 )
+from fitness import fitness_delta
 
 
 def test_genome_initializes_full_input_to_output_connections():
@@ -127,3 +128,25 @@ def test_sigmoid_is_stable_for_large_positive_and_negative_values():
     assert math.isfinite(sigmoid(1000))
     assert math.isfinite(sigmoid(-1000))
     assert sigmoid(1000) > sigmoid(-1000)
+
+
+@pytest.mark.parametrize(
+    ("time_alive", "passed_pipe", "collided", "expected"),
+    [
+        (1.25, False, False, 1.25),
+        (0, True, False, 5),
+        (0, False, True, -5),
+        (2, True, True, 2),
+    ],
+)
+def test_fitness_delta_applies_survival_pipe_and_collision_values(
+    time_alive, passed_pipe, collided, expected
+):
+    assert (
+        fitness_delta(
+            time_alive=time_alive,
+            passed_pipe=passed_pipe,
+            collided=collided,
+        )
+        == expected
+    )

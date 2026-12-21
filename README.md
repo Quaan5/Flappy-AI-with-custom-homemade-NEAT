@@ -148,13 +148,6 @@ The tests cover genome initialisation, innovation identifiers, network
 activation and input validation, node mutation, fitter-parent crossover,
 population reproduction, and sigmoid stability.
 
-## Screenshots and results
-
-No screenshots, benchmark results, or training logs are included in the
-repository. Capture a screenshot of the running game or the terminal output
-from an actual training run if you want to present those results; do not infer
-performance from the saved checkpoint alone.
-
 ## Future improvements
 
 - Include properly licensed game assets or document a reproducible asset
